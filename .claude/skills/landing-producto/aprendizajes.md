@@ -38,7 +38,8 @@ Decisiones y correcciones del usuario que valen para todos los productos. Léela
 - **(2026-11-10) Las imágenes del hero no venden.** No llevan pagos, precio, envío, garantía ni nada de venta; el precio y los bonos ya están en el texto del hero (`pp-hero-cantidad`). Solo producto, beneficio y transformación.
 - **(2026-11-10) La imagen 1 del hero es la más importante:** muestra el producto y es la que retiene al cliente apenas entra a la landing. Se hace primero, con más cuidado y con variantes.
 - **(2026-11-10) Las imágenes del hero llevan texto y comparativa.** El contraste se entiende solo por la escena y el texto, sin escribir "antes" ni "después". Su trabajo es quitar el dolor y despertar interés por el producto.
-- **Todas en .webp**, pedido de forma muy clara en cada prompt.
+- **(2026-11-30) El dueño genera imágenes con dos herramientas: Nano Banana Pro en Google Flow y GPT (ChatGPT).** Él dice para cuál quiere el prompt de cada imagen; si no lo dice, se pregunta. Para Nano Banana Pro: prompt en inglés, textos de la imagen en español exactos entre comillas, la foto del producto como imagen de referencia, la relación de aspecto se elige en Flow y no hay paso de WebP en el prompt (se convierte aparte: squoosh.app o aquí). Para GPT: el formato del kit con el paso final de conversión a WebP.
+- **Todas en .webp**, pedido de forma muy clara en cada prompt (en Nano Banana Pro la conversión se hace aparte).
 - **Las personas salen del banco de avatares**, nunca solo de una descripción, porque la persona cambia en cada imagen.
 - **Los prompts se cambian de forma puntual**: número de imagen + parte.
 
