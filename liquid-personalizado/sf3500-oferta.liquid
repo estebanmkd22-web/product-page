@@ -4,7 +4,7 @@
   · Colores → busca y reemplaza el código:  rojo #e11d48 · negro #111111 · botón #141518 · fondo #f5f5f4 · gris #6b6b6b
   · Textos y precios → busca "EDITAR"
   · Foto de los packs → reemplaza la URL en los <img> (busca "FOTO")
-  · Botón → CONFIG al final del código
+  · Botón → lleva la clase "es-popup-button-overwrite": al tocarlo abre el formulario de EasySell con la cantidad del pack elegido
   · Velocidad: rebote "2.6s" y destello "3s" (en .sfo-btn y .sfo-btn:after)
 -->
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
 #sfo-oferta .sfo-pie em{font-style:normal!important;color:#e11d48!important;font-weight:900!important}
 #sfo-oferta .sfo-pie svg{flex:none!important;color:#e11d48!important}
 #sfo-oferta .sfo-btn{position:relative!important;overflow:hidden!important;display:block!important;width:100%!important;border:0!important;cursor:pointer!important;margin:4px 0 0!important;padding:16px 12px 14px!important;border-radius:18px!important;background:#141518!important;color:#ffffff!important;box-shadow:0 10px 24px rgba(0,0,0,.25)!important;text-align:center!important;animation:sfoRebote 2.6s ease-in-out infinite!important;-webkit-appearance:none!important}
-#sfo-oferta .sfo-btn:after{content:""!important;position:absolute!important;top:0!important;left:-60%!important;width:40%!important;height:100%!important;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent)!important;transform:skewX(-20deg)!important;animation:sfoDestello 3s ease-in-out infinite!important;pointer-events:none!important}
+#sfo-oferta .sfo-btn:after{content:""!important;position:absolute!important;top:0!important;left:-60%!important;width:40%!important;height:100%!important;background:linear-gradient(100deg,rgba(200,205,215,0) 0%,rgba(214,219,228,.18) 40%,rgba(235,238,244,.28) 50%,rgba(214,219,228,.18) 60%,rgba(200,205,215,0) 100%)!important;transform:skewX(-20deg)!important;animation:sfoDestello 3s ease-in-out infinite!important;pointer-events:none!important}
 #sfo-oferta .sfo-btn-main{display:block!important;font-size:18px!important;font-weight:900!important;letter-spacing:.08em!important;color:#ffffff!important;white-space:nowrap!important}
 #sfo-oferta .sfo-btn-sub{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;font-size:12.5px!important;color:rgba(255,255,255,.75)!important;margin-top:5px!important}
 #sfo-oferta .sfo-confianza{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px 16px!important;margin-top:14px!important;font-size:13px!important;color:#6b6b6b!important}
@@ -90,7 +90,7 @@
     </div>
   </div>
 
-  <button type="button" class="sfo-btn">
+  <button type="button" class="sfo-btn es-popup-button-overwrite">
     <span class="sfo-btn-main">PEDIR AHORA · <span class="sfo-btn-precio">$429.900</span> →</span>
     <span class="sfo-btn-sub">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -107,17 +107,6 @@
 
 <script>
 (function () {
-  /* CONFIG DEL BOTÓN
-     modo "selector": pone la cantidad y hace clic en tu botón de contraentrega (EasySell u otro).
-                      Si no lo encuentra, va al pago normal.
-     modo "checkout": agrega al carrito y va directo al pago.
-     modo "carrito" : agrega y va al carrito. */
-  var CONFIG = {
-    modo: "selector",
-    selector: ".es-form-button, [data-easysell-button], .es-popup-button, .product-form__submit",
-    variante: 50572011438235
-  };
-
   var root = document.getElementById("sfo-oferta");
   if (!root) return;
   var packs = root.querySelectorAll(".sfo-pack");
@@ -129,31 +118,25 @@
       for (var j = 0; j < packs.length; j++) packs[j].classList.remove("is-on");
       this.classList.add("is-on");
       precioBtn.textContent = this.getAttribute("data-precio");
+      ponerCantidad();
     });
   }
 
-  btn.addEventListener("click", function () {
-    var cant = parseInt(root.querySelector(".sfo-pack.is-on").getAttribute("data-cantidad"), 10) || 1;
-    var modo = CONFIG.modo;
-    if (modo === "selector") {
-      var qs = document.querySelectorAll('input[name="quantity"]');
-      for (var k = 0; k < qs.length; k++) {
-        qs[k].value = cant;
-        qs[k].dispatchEvent(new Event("input", { bubbles: true }));
-        qs[k].dispatchEvent(new Event("change", { bubbles: true }));
-      }
-      var destino = document.querySelector(CONFIG.selector);
-      if (destino) { destino.click(); return; }
-      modo = "checkout";
+  /* Pone la cantidad del pack elegido en el formulario del producto,
+     para que EasySell la tome al abrir su formulario. */
+  function ponerCantidad() {
+    var cant = root.querySelector(".sfo-pack.is-on").getAttribute("data-cantidad");
+    var qs = document.querySelectorAll('input[name="quantity"]');
+    for (var k = 0; k < qs.length; k++) {
+      qs[k].value = cant;
+      qs[k].dispatchEvent(new Event("input", { bubbles: true }));
+      qs[k].dispatchEvent(new Event("change", { bubbles: true }));
     }
-    btn.disabled = true;
-    fetch("/cart/add.js", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: [{ id: CONFIG.variante, quantity: cant }] })
-    }).then(function () {
-      window.location.href = modo === "carrito" ? "/cart" : "/checkout";
-    }).catch(function () { btn.disabled = false; });
-  });
+  }
+
+  /* Antes de que EasySell abra el formulario (fase de captura) */
+  btn.addEventListener("pointerdown", ponerCantidad, true);
+  btn.addEventListener("click", ponerCantidad, true);
+  ponerCantidad();
 })();
 </script>
