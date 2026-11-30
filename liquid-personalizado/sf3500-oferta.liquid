@@ -1,0 +1,194 @@
+{%- comment -%}
+  OFERTA SF3500 · 1 y 2 unidades · para "Liquid personalizado"
+  ─────────────────────────────────────────────────────────────
+  CÓMO PERSONALIZAR
+  1) Colores, tamaños y velocidades → variables en ":root" de la sección <style> (bloque "AJUSTES").
+  2) Textos y precios → directamente en el HTML (buscá los comentarios "EDITAR").
+  3) Qué hace el botón → objeto SFO_CONFIG al final (modo "checkout", "carrito" o "selector").
+{%- endcomment -%}
+
+<style>
+  /* ============ AJUSTES (cambiá aquí) ============ */
+  .sfo {
+    --sfo-fondo: #f5f5f4;          /* fondo de la sección */
+    --sfo-tarjeta: #ffffff;        /* fondo de cada pack */
+    --sfo-pie: #f4f5f7;            /* fondo de la franja inferior del pack */
+    --sfo-texto: #111111;          /* texto principal */
+    --sfo-gris: #6b6b6b;           /* textos secundarios */
+    --sfo-borde: #dcdcdc;          /* borde del pack sin elegir */
+    --sfo-activo: #111111;         /* borde y radio del pack elegido */
+    --sfo-acento: #e11d48;         /* rojo: etiqueta, ahorro, título derecho */
+    --sfo-boton: #141518;          /* fondo del botón */
+    --sfo-boton-texto: #ffffff;    /* texto del botón */
+    --sfo-radio: 22px;             /* redondeo de los packs */
+    --sfo-fuente: inherit;         /* "Roboto", sans-serif  si la quieres fija */
+    --sfo-rebote: 2.6s;            /* cada cuánto rebota el botón */
+    --sfo-destello: 3s;            /* cada cuánto pasa el destello */
+  }
+  /* ================================================= */
+
+  .sfo{background:var(--sfo-fondo);font-family:var(--sfo-fuente);color:var(--sfo-texto);padding:18px 14px 20px;border-radius:16px;max-width:620px;margin:0 auto}
+  .sfo *{box-sizing:border-box}
+  .sfo-top{display:flex;justify-content:space-between;align-items:center;margin:4px 6px 16px;font-weight:800;letter-spacing:.22em;font-size:13px}
+  .sfo-top b{color:var(--sfo-acento);display:flex;align-items:center;gap:6px}
+  .sfo-pack{position:relative;display:block;background:var(--sfo-tarjeta);border:2px solid var(--sfo-borde);border-radius:var(--sfo-radio);margin-bottom:16px;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s;overflow:visible}
+  .sfo-pack input{position:absolute;opacity:0;pointer-events:none}
+  .sfo-pack.is-on{border-color:var(--sfo-activo);box-shadow:0 8px 24px rgba(0,0,0,.10)}
+  .sfo-row{display:flex;align-items:center;gap:12px;padding:16px 14px}
+  .sfo-radio{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #c9c9c9;display:flex;align-items:center;justify-content:center;background:#fff}
+  .sfo-pack.is-on .sfo-radio{border-color:var(--sfo-activo);background:var(--sfo-activo)}
+  .sfo-pack.is-on .sfo-radio span{width:9px;height:9px;border-radius:50%;background:#fff}
+  .sfo-img{flex:none;width:64px;height:64px;border-radius:14px;background:#eeeeee;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .sfo-img img{width:88%;height:88%;object-fit:contain}
+  .sfo-img.dos img{position:absolute;width:70%;height:70%}
+  .sfo-img.dos img:first-child{left:2px;top:6px}
+  .sfo-img.dos img:last-child{right:2px;bottom:6px}
+  .sfo-info{flex:1;min-width:0}
+  .sfo-nombre{font-size:19px;font-weight:800;line-height:1.15}
+  .sfo-sub{font-size:13.5px;color:var(--sfo-gris);margin-top:3px}
+  .sfo-chip{display:inline-block;margin-top:8px;background:var(--sfo-acento);color:#fff;font-weight:800;font-size:11px;letter-spacing:.06em;padding:6px 10px;border-radius:8px;white-space:nowrap}
+  .sfo-precio{text-align:right;flex:none}
+  .sfo-precio strong{display:block;font-size:22px;font-weight:900;line-height:1.1}
+  .sfo-precio s{display:block;color:#9a9a9a;font-size:14px}
+  .sfo-precio small{display:block;color:var(--sfo-gris);font-size:13px;font-weight:600;margin-top:2px}
+  .sfo-tag{position:absolute;top:-13px;right:20px;background:var(--sfo-activo);color:#fff;font-weight:800;font-size:11px;letter-spacing:.16em;padding:6px 12px;border-radius:9px}
+  .sfo-pie{display:flex;align-items:center;gap:10px;border-top:1.5px dashed #e2e2e2;background:var(--sfo-pie);padding:12px 14px;border-radius:0 0 calc(var(--sfo-radio) - 2px) calc(var(--sfo-radio) - 2px);font-size:13.5px;font-weight:700}
+  .sfo-pie em{font-style:normal;color:var(--sfo-acento)}
+  .sfo-pie svg{flex:none;color:var(--sfo-acento)}
+
+  /* Botón: rebote + destello */
+  .sfo-btn{position:relative;overflow:hidden;display:block;width:100%;border:0;cursor:pointer;margin-top:6px;padding:16px 12px 14px;border-radius:18px;background:var(--sfo-boton);color:var(--sfo-boton-texto);font-family:inherit;box-shadow:0 10px 24px rgba(0,0,0,.25);animation:sfo-rebote var(--sfo-rebote) ease-in-out infinite}
+  .sfo-btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sfo-destello var(--sfo-destello) ease-in-out infinite}
+  .sfo-btn-main{display:block;font-size:19px;font-weight:800;letter-spacing:.1em}
+  .sfo-btn-sub{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;opacity:.75;margin-top:4px}
+  .sfo-btn[disabled]{opacity:.7;cursor:wait}
+  @keyframes sfo-rebote{0%,70%,100%{transform:translateY(0) scale(1)}76%{transform:translateY(-6px) scale(1.02)}82%{transform:translateY(0) scale(.99)}88%{transform:translateY(-3px) scale(1.01)}94%{transform:translateY(0)}}
+  @keyframes sfo-destello{0%{left:-60%}60%,100%{left:130%}}
+  @media (prefers-reduced-motion:reduce){.sfo-btn,.sfo-btn::after{animation:none}}
+
+  .sfo-confianza{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:14px;font-size:13px;color:var(--sfo-gris)}
+  .sfo-confianza span{display:flex;align-items:center;gap:6px}
+  @media (max-width:380px){.sfo-img{width:54px;height:54px}.sfo-nombre{font-size:17px}.sfo-precio strong{font-size:19px}}
+</style>
+
+<div class="sfo" id="sfo-{{ section.id }}">
+  <div class="sfo-top">
+    <span>ELIGE TU OFERTA</span>
+    <b>🎄 NAVIDAD</b>  <!-- EDITAR: título derecho -->
+  </div>
+
+  <!-- PACK 1 · EDITAR textos y precio -->
+  <label class="sfo-pack" data-cantidad="1" data-precio="$249.900">
+    <input type="radio" name="sfo-pack-{{ section.id }}">
+    <div class="sfo-row">
+      <span class="sfo-radio"><span></span></span>
+      <span class="sfo-img"><img src="{{ product.featured_image | image_url: width: 240 }}" alt="1 unidad" loading="lazy"></span>
+      <span class="sfo-info">
+        <span class="sfo-nombre">1 Unidad</span>
+        <span class="sfo-sub" style="display:block">El regalo de Navidad resuelto</span>
+      </span>
+      <span class="sfo-precio">
+        <strong>$249.900</strong>
+        <small>Envío gratis</small>
+      </span>
+    </div>
+  </label>
+
+  <!-- PACK 2 · preseleccionado (clase is-on + checked) · EDITAR textos y precios -->
+  <label class="sfo-pack is-on" data-cantidad="2" data-precio="$429.900">
+    <span class="sfo-tag">DCTO NAVIDAD</span>
+    <input type="radio" name="sfo-pack-{{ section.id }}" checked>
+    <div class="sfo-row">
+      <span class="sfo-radio"><span></span></span>
+      <span class="sfo-img dos">
+        <img src="{{ product.featured_image | image_url: width: 200 }}" alt="" loading="lazy">
+        <img src="{{ product.featured_image | image_url: width: 200 }}" alt="2 unidades" loading="lazy">
+      </span>
+      <span class="sfo-info">
+        <span class="sfo-nombre">2 Unidades</span>
+        <span class="sfo-sub" style="display:block">Una para cada hijo, sin peleas</span>
+        <span class="sfo-chip">2DA A $180.000</span>
+      </span>
+      <span class="sfo-precio">
+        <strong>$429.900</strong>
+        <s>$499.800</s>
+        <small>$214.950 c/u</small>
+      </span>
+    </div>
+    <div class="sfo-pie">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+      <span>Solo <em>$180.000 más</em> que 1 unidad · Ahorras $69.900</span>
+    </div>
+  </label>
+
+  <button type="button" class="sfo-btn">
+    <span class="sfo-btn-main">PEDIR AHORA · <span class="sfo-btn-precio">$429.900</span> →</span>
+    <span class="sfo-btn-sub">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Pagas en casa al recibir · Envío gratis  <!-- EDITAR -->
+    </span>
+  </button>
+
+  <div class="sfo-confianza">  <!-- EDITAR -->
+    <span>🚚 Envío gratis a toda Colombia</span>
+    <span>💵 Pago contraentrega</span>
+    <span>🛡️ Garantía por WhatsApp</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ============ CONFIG DEL BOTÓN ============
+     modo "checkout": agrega la cantidad al carrito y va directo al pago.
+     modo "carrito" : agrega y va a /cart.
+     modo "selector": pone la cantidad en el formulario del producto y hace clic
+                      en el botón que indiques (ej. el botón de EasySell / COD).  */
+  var SFO_CONFIG = {
+    modo: "selector",
+    selector: ".es-form-button, [data-easysell-button], .product-form__submit",
+    variante: {{ product.selected_or_first_available_variant.id | json }}
+  };
+  /* ========================================== */
+
+  var root = document.getElementById("sfo-{{ section.id }}");
+  if (!root) return;
+  var packs = root.querySelectorAll(".sfo-pack");
+  var btn = root.querySelector(".sfo-btn");
+  var precioBtn = root.querySelector(".sfo-btn-precio");
+
+  function elegido() { return root.querySelector(".sfo-pack.is-on"); }
+
+  packs.forEach(function (p) {
+    p.addEventListener("click", function () {
+      packs.forEach(function (x) { x.classList.remove("is-on"); });
+      p.classList.add("is-on");
+      p.querySelector("input").checked = true;
+      precioBtn.textContent = p.dataset.precio;
+    });
+  });
+
+  btn.addEventListener("click", function () {
+    var cant = parseInt(elegido().dataset.cantidad, 10) || 1;
+
+    if (SFO_CONFIG.modo === "selector") {
+      document.querySelectorAll('input[name="quantity"]').forEach(function (q) {
+        q.value = cant;
+        q.dispatchEvent(new Event("input", { bubbles: true }));
+        q.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      var destino = document.querySelector(SFO_CONFIG.selector);
+      if (destino) { destino.click(); return; }
+      SFO_CONFIG.modo = "checkout"; // si no encuentra el botón, va al pago normal
+    }
+
+    btn.disabled = true;
+    fetch("/cart/add.js", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: [{ id: SFO_CONFIG.variante, quantity: cant }] })
+    }).then(function () {
+      window.location.href = SFO_CONFIG.modo === "carrito" ? "/cart" : "/checkout";
+    }).catch(function () { btn.disabled = false; });
+  });
+})();
+</script>
